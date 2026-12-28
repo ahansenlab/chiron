@@ -44,17 +44,37 @@ The complete usage for CHIRON + fracshift is to impute loops on your RCMC, merge
 Example usage of CHIRON -> merge -> fracshift:
 
 #### call loops
+```sh
+mcool=GM12878_merged_realigned.50.mcool
+region_file=region_list.txt
+regions=region4,region5
+outdir=$(mktemp -d "$PWD/chiron_out")
+
+python chiron/imputation.py GM12878 "$mcool" "$region_file" \
+    -m CHIRON_v0 -r "$regions" -b 64 -o "$outdir"
 ```
-python /chiron/chiron/imputation.py /chiron/CHIRON_v0 \
-    GM12878 GM12878_merged_realigned.50.mcool \
-    region_list.txt -r region4,region5 -b 64 \
-    -o test_output
+#### merge loops
+
+Imputation writes raw calls and a preliminary distance-based merge under `CHIRON_vX_YYYY-MM-DD/` (ex. for CHIRON v0 in this repo, CHIRON_v0_YYYY-MM-DD). Put only the raw calls in the input directory for
+Gaussian merging:
+
+```sh
+python chiron/merge_loops_gaussian.py "$region_file" "$outdir" \
+    "$mcool" "$outdir/merged" -r "$regions" -o merged_loops.tsv
 ```
-#### merge loops 
-`python /chiron/chiron/merge_loops_gaussian.py chiron_out/CHIRON_v0/GM12878_region4,region5_loops_raw.txt region_list.txt`
 
 #### fracshift (see also fracshift_exec_demo.py for more detail)
-`python /chiron/fracshift/exec_centering.py region_list.txt chiron_out/input_calls.txt chiron_out/corrected_calls.txt`
+Use resolutions that exist in your `.mcool`. The target must divide the
+initial resolution. This example estimates 200bp-res centers from 1kb inputs:
+
+```sh
+mkdir "$outdir/fracshift"
+python fracshift/exec_centering.py "$region_file" \
+    "$outdir/merged/merged_loops.tsv" "$mcool" "$outdir/fracshift" \
+    -r "$regions" -i 1000 -t 200 -o corrected_calls
+```
+
+The output is `$outdir/fracshift/corrected_calls.tsv`.
 
 ## Loop calling with CHIRON:
 
