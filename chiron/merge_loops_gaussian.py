@@ -257,7 +257,7 @@ if __name__ == "__main__":
         out_df = pd.DataFrame(columns=['chr1', 'anchor1', 'anchor2', 'loopLikelihood'])
         print(f)
         s = f.split('_')
-        if 'merged' in s:
+        if not f.endswith('_loops_raw.txt'):
             continue
 
         ct=s[0]
