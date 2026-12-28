@@ -5,7 +5,9 @@ Loop calling and centering with CHIRON+fracshift
 
 This repo contains the code for CHIRON, a CNN that was built to classify loops in high-depth RCMC, and RCMC fracshift, which centers loops using sub-pixel localization methods. 
 
-Install [conda](https://docs.conda.io/projects/conda/en/latest/user-guide/install/index.html) and Git if you don't already have them. Create a Python environment,
+### Installation
+
+If not already installed, install [conda](https://docs.conda.io/projects/conda/en/latest/user-guide/install/index.html) and Git. Create a Python environment,
 activate it, and clone the repository:
 
 ```sh
@@ -15,7 +17,7 @@ git clone https://github.com/ahansenlab/chiron.git
 cd chiron
 ```
 
-### CPU (default)
+## CPU installation (default)
 
 CHIRON imputation does not require a GPU, especially if regions are <3 Mb. From the repository root, install the Python dependencies with `pip`:
 
@@ -25,7 +27,7 @@ python -m pip install --no-build-isolation -r requirements.txt
 python -m pip check
 ```
 
-### NVIDIA GPU (optional)
+## GPU installation (optional)
 
 For imputing faster, or for modifying the model ex. fine-tuning on a different dataset, GPU usage must be configured. On Linux x86-64 or WSL2 with a compatible NVIDIA driver, run the same build dependency command as above, then use `requirements_gpu.txt` instead of `requirements.txt`, which simply installs `tensorflow[and-cuda]` to configure CUDA usage.
 
@@ -34,6 +36,8 @@ python -m pip install --no-build-isolation -r requirements_gpu.txt
 python -m pip check
 python -c 'import tensorflow as tf; print(tf.config.list_physical_devices("GPU"))'
 ```
+
+### Usage
 
 The complete usage for CHIRON + fracshift is to impute loops on your RCMC, merge them via local max finding, and then center them with fracshift. You could also use any of these steps separately (ex. just apply fracshift on existing loop calls), but the input formats track between all three so check the documentation for how to prepare your input for each step separately.
 
