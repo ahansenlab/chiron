@@ -5,9 +5,35 @@ Loop calling and centering with CHIRON+fracshift
 
 This repo contains the code for CHIRON, a CNN that was built to classify loops in high-depth RCMC, and RCMC fracshift, which centers loops using sub-pixel localization methods. 
 
-## Installation and usage:
+Install [conda](https://docs.conda.io/projects/conda/en/latest/user-guide/install/index.html) and Git if you don't already have them. Create a Python environment,
+activate it, and clone the repository:
 
-The required packages for CHIRON and fracshift can be installed from the attached environment.yml. CHIRON runs on tensorflow and can be CUDA-configured for GPU usage. However, the model can be run on CPUs especially if you are imputing smaller (<3Mb) regions.
+```sh
+conda create --name chiron python=3.11 pip
+conda activate chiron
+git clone https://github.com/ahansenlab/chiron.git
+cd chiron
+```
+
+### CPU (default)
+
+CHIRON imputation does not require a GPU, especially if regions are <3 Mb. From the repository root, install the Python dependencies with `pip`:
+
+```sh
+python -m pip install 'setuptools==69.5.1' 'wheel==0.43.0' 'Cython==3.0.9' 'numpy==1.26.4'
+python -m pip install --no-build-isolation -r requirements.txt
+python -m pip check
+```
+
+### NVIDIA GPU (optional)
+
+For imputing faster, or for modifying the model ex. fine-tuning on a different dataset, GPU usage must be configured. On Linux x86-64 or WSL2 with a compatible NVIDIA driver, run the same build dependency command as above, then use `requirements_gpu.txt` instead of `requirements.txt`, which simply installs `tensorflow[and-cuda]` to configure CUDA usage.
+
+```sh
+python -m pip install --no-build-isolation -r requirements_gpu.txt
+python -m pip check
+python -c 'import tensorflow as tf; print(tf.config.list_physical_devices("GPU"))'
+```
 
 The complete usage for CHIRON + fracshift is to impute loops on your RCMC, merge them via local max finding, and then center them with fracshift. You could also use any of these steps separately (ex. just apply fracshift on existing loop calls), but the input formats track between all three so check the documentation for how to prepare your input for each step separately.
 
